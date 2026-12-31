@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-diet-planner-v2';
+const CACHE_NAME = 'smart-diet-planner-v3';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './apple-touch-icon.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
