@@ -1205,258 +1205,266 @@
         const isOffsetActive = remainingOver > 0;
 
         return `
-          <div class="split-7-5">
-            <!-- Left Column: Daily Meals + Home Workout & Overeating Offset Calculator -->
-            <div class="col">
-              <!-- Daily Diet Check-in -->
-              <section class="card" style="display:flex;flex-direction:column;gap:14px">
-                <div class="row-between">
-                  <div style="display:flex;align-items:center;gap:10px">
-                    <button class="icon-btn" id="btn-prev" ${day <= 1 ? 'disabled' : ''}>‹</button>
-                    <div>
-                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                        <strong style="font-size:19px">Day ${day} / ${plan.days}</strong>
-                        <span class="pill" style="background:${menu.phase.color};color:#fff">${esc(menu.dayTag)}</span>
-                      </div>
-                      <div class="sub">${dt.short} ${dt.weekday} · 阶段 ${menu.phase.id}：${menu.phase.name} · 预期体重 ${projW.toFixed(1)} 斤</div>
+          <div class="col">
+            <!-- TOP: Day Switcher & Morning Weight Log -->
+            <section class="card" style="display:flex;flex-direction:column;gap:14px">
+              <div class="row-between">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <button class="icon-btn" id="btn-prev" ${day <= 1 ? 'disabled' : ''}>‹</button>
+                  <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                      <strong style="font-size:19px">Day ${day} 晨重记录</strong>
+                      <span class="pill" style="background:${menu.phase.color};color:#fff">${esc(menu.dayTag)}</span>
                     </div>
-                    <button class="icon-btn" id="btn-next" ${day >= plan.days ? 'disabled' : ''}>›</button>
+                    <div class="sub">${dt.short} ${dt.weekday} · Day ${day} / ${plan.days} · 阶段 ${menu.phase.id}：${menu.phase.name} · 本日预期 <strong>${projW.toFixed(1)} 斤</strong></div>
                   </div>
-                  <div style="display:flex;align-items:center;gap:8px">
-                    ${day !== calToday ? `<button class="btn-secondary" id="btn-today" style="padding:7px 12px;font-size:12px">回到今日 (D${calToday})</button>` : ''}
-                    <button class="link-btn" id="btn-check-all">${comp.complete ? '取消全选' : '一键打卡'}</button>
-                  </div>
+                  <button class="icon-btn" id="btn-next" ${day >= plan.days ? 'disabled' : ''}>›</button>
                 </div>
+                ${day !== calToday ? `<button class="btn-secondary" id="btn-today" style="padding:7px 12px;font-size:12px">回到今日 (D${calToday})</button>` : ''}
+              </div>
 
-                <!-- Net Calorie Balance Bar -->
-                <div class="phase-item">
-                  <div class="row-between" style="font-size:12px">
-                    <span>今日净热量：<strong style="font-size:14px;color:${remainingOver > 0 ? 'var(--warning)' : 'var(--text)'}">${netIntake}</strong> / ${menu.totalKcal} kcal</span>
-                    <span>
-                      计划已吃 ${plannedEaten}
-                      ${extraTotal > 0 ? ` · <span class="text-warning">多吃 +${extraTotal}</span>` : ''}
-                      ${workoutBurn > 0 ? ` · <span class="text-success">运动 -${workoutBurn}</span>` : ''}
-                    </span>
-                  </div>
-                  <div class="bar"><div style="width:${kcalPct}%;background:${remainingOver > 0 ? 'var(--warning)' : 'var(--primary-grad)'}"></div></div>
-                </div>
-
+              <div class="split-6-6" style="gap:14px">
                 <div style="display:flex;flex-direction:column;gap:10px">
-                  ${menu.meals.map(m => {
-                    const done = !!log.checks[m.id];
-                    return `
-                      <div class="meal-card ${done ? 'done' : ''}">
-                        <button type="button" class="check-btn" data-toggle-meal="${m.id}" aria-label="打卡${m.slotLabel}">${done ? '✓' : ''}</button>
-                        <div class="meal-body">
-                          <div class="row-between">
-                            <div style="display:flex;align-items:center;gap:7px">
-                              <span class="slot-badge">${m.slotLabel}</span>
-                              ${done ? '<span class="text-success" style="font-size:12px;font-weight:600">已完成</span>' : ''}
-                            </div>
-                            <button type="button" class="btn-ghost" data-swap-meal="${m.id}" title="换一套同热量搭配">换一换 ↻</button>
-                          </div>
-                          <div class="meal-title">${esc(m.title)}</div>
-                          <div class="meal-meta">
-                            <span>🔥 约 ${m.kcal} kcal</span>
-                            <span>🥩 蛋白 ${m.pro}g</span>
-                            <span>💡 ${esc(m.tip)}</span>
-                          </div>
-                        </div>
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
-              </section>
-
-              <!-- NEW: Overeating Offset Calculator + Home Workouts (Stairs, Jumping Jacks, etc.) -->
-              <section class="card" style="display:flex;flex-direction:column;gap:14px">
-                <div class="row-between">
-                  <div>
-                    <h2>🤸 居家运动打卡 & 多吃热量抵消计算器</h2>
-                    <p class="sub">按你当前体重 <strong>${curWeight.toFixed(1)} 斤（${(curWeight * 0.5).toFixed(1)} kg）</strong> 精准换算：今天不小心吃多了，做多少运动能补回来？</p>
-                  </div>
-                  <span class="pill ${remainingOver > 0 ? 'pill-warning' : 'pill-success'}">
-                    ${remainingOver > 0 ? `待抵消 ${remainingOver} kcal` : (extraTotal > 0 ? '多吃热量已全部抵消 🎉' : '今日热量可控 ✅')}
-                  </span>
-                </div>
-
-                <!-- Step 1: Log Extra Food Eaten -->
-                <div class="phase-item" style="gap:10px">
-                  <div class="row-between">
-                    <strong style="font-size:13px">今天多吃了什么？（点选或输入估算热量）</strong>
-                    ${extraTotal > 0 ? `<span class="text-warning" style="font-size:12px;font-weight:700">今日多吃合计 +${extraTotal} kcal</span>` : ''}
-                  </div>
-                  <div class="chip-row">
-                    ${EXTRA_PRESETS.map(p => `
-                      <button type="button" class="chip" data-add-extra-label="${esc(p.label)}" data-add-extra-kcal="${p.kcal}">
-                        + ${p.label} (${p.kcal}kcal)
-                      </button>
-                    `).join('')}
-                  </div>
-                  <div style="display:flex;gap:8px;flex-wrap:wrap">
-                    <input id="in-extra-name" class="field-input" style="flex:1;min-width:130px;padding:8px 11px;font-size:13px" placeholder="例如：冰淇淋 / 零食（选填）" />
-                    <input id="in-extra-kcal" class="field-input" type="number" min="10" max="3000" step="10" style="width:125px;padding:8px 11px;font-size:13px" placeholder="热量 kcal" />
-                    <button type="button" id="btn-add-extra" class="btn-secondary" style="background:var(--primary-grad);color:#fff;border:0;padding:8px 14px">记入多吃</button>
-                  </div>
-                  ${log.extras.length > 0 ? `
-                    <div class="tag-row">
-                      ${log.extras.map((ex, idx) => `
-                        <span class="mini-tag">
-                          🍽️ ${esc(ex.label)} +${ex.kcal} kcal
-                          <button type="button" data-del-extra="${idx}" title="删除">×</button>
-                        </span>
-                      `).join('')}
+                  <div class="stepper">
+                    <button class="step-btn" data-step="-0.5">-0.5</button>
+                    <button class="step-btn" data-step="-0.1">-0.1</button>
+                    <div class="weight-wrap">
+                      <input id="in-weight" class="weight-input" type="number" step="0.1" value="${typeof log.weight === 'number' ? log.weight.toFixed(1) : ''}" placeholder="${curWeight.toFixed(1)}"/>
+                      <span class="weight-unit">斤</span>
                     </div>
-                  ` : ''}
-                </div>
-
-                <!-- Step 2: Offset Recommendation Alert -->
-                <div class="alert-box ${remainingOver > 550 ? 'warn' : remainingOver > 0 ? 'warn' : 'good'}" style="padding:12px 14px">
-                  ${isOffsetActive ? `
-                    <strong style="font-size:13px">
-                      🔥 还需消耗 <strong>${remainingOver} kcal</strong> 即可抵消今日多吃的热量（下方已按此自动换算，任选一项或自由组合）：
-                    </strong>
-                    ${remainingOver > 550 ? `
-                      <div style="font-size:12px;line-height:1.55">
-                        💡 贴心提醒：单日超标超过 550 kcal 时，<strong>不必硬撑着一天全部练完</strong>！建议今天做 20–25 分钟爬楼梯或开合跳消耗一半（约 ${Math.round(remainingOver / 2)} kcal），剩下的分摊到明后两天各少吃约 ${Math.round(remainingOver / 4)} kcal，更护膝盖也更易坚持。
-                      </div>
-                    ` : `
-                      <div style="font-size:12px;line-height:1.55">
-                        💡 点击下方任意居家运动的「按抵消量打卡」或「+10分钟」，就能实时扣减超标热量！
-                      </div>
-                    `}
-                  ` : `
-                    <strong style="font-size:13px">
-                      ${extraTotal > 0 ? '🎉 太棒了！你今天的居家运动已经把多吃的热量全部消耗回来了！' : '✨ 今日暂无超标热量，以下先以「假设多吃 300 kcal」为你预演所需居家运动量，日常也可直接点选打卡加练：'}
-                    </strong>
-                  `}
-                </div>
-
-                <!-- Step 3: Home Workouts Cards (Stairs, Jumping Jacks, Rope, Slow Jog, Squats, Walk) -->
-                <div class="workout-grid">
-                  ${HOME_WORKOUTS.map(w => {
-                    const rate = kcalPerMin(w.met, curWeight);
-                    const neededMins = Math.max(1, Math.ceil(calcKcalBasis / rate));
-                    const quickBurn = Math.round(rate * w.quickMin);
-                    const loggedMins = log.workouts.filter(x => x.id === w.id).reduce((s, x) => s + x.mins, 0);
-                    const loggedBurn = log.workouts.filter(x => x.id === w.id).reduce((s, x) => s + x.kcal, 0);
-                    const isFeatured = w.id === 'jacks' || w.id === 'stairs';
-
-                    return `
-                      <div class="workout-card ${loggedMins > 0 ? 'done' : (isFeatured && isOffsetActive ? 'highlight' : '')}">
-                        <div>
-                          <div class="row-between">
-                            <strong style="font-size:14px">${w.emoji} ${w.name}</strong>
-                            <span class="slot-badge">约 ${rate.toFixed(1)} kcal/分</span>
-                          </div>
-                          <div style="margin-top:6px;font-size:13px">
-                            消耗 ${calcKcalBasis} kcal 需：<span class="burn-tag">${neededMins} 分钟</span>
-                            <div class="sub" style="margin:2px 0 0">👉 ${w.unitFn(neededMins)}</div>
-                          </div>
-                          <div class="sub" style="margin-top:5px;line-height:1.4">${w.tip}</div>
-                        </div>
-
-                        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed var(--border)">
-                          ${loggedMins > 0
-                            ? `<span class="text-success" style="font-size:12px;font-weight:700">✓ 已练 ${loggedMins}分 (-${loggedBurn}kcal)</span>`
-                            : `<span class="sub" style="margin:0">${w.quickMin}分钟≈${quickBurn}kcal</span>`
-                          }
-                          <div style="display:flex;gap:5px">
-                            <button type="button" class="btn-ghost" data-do-workout="${w.id}" data-do-mins="${w.quickMin}">+${w.quickMin}分钟</button>
-                            ${isOffsetActive && neededMins <= 60 ? `<button type="button" class="btn-ghost" style="border-color:var(--primary);color:var(--primary)" data-do-workout="${w.id}" data-do-mins="${neededMins}">一键抵消(${neededMins}分)</button>` : ''}
-                          </div>
-                        </div>
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
-
-                <!-- Logged Workouts List -->
-                ${log.workouts.length > 0 ? `
-                  <div class="phase-item" style="gap:8px">
-                    <div class="row-between">
-                      <strong style="font-size:13px">今日已完成居家运动（共消耗 ${workoutBurn} kcal）</strong>
-                      <button type="button" class="link-btn" id="btn-clear-workouts">清空今日运动</button>
-                    </div>
-                    <div class="tag-row">
-                      ${log.workouts.map((wk, idx) => `
-                        <span class="mini-tag">
-                          ${wk.emoji} ${wk.name} ${wk.mins}分钟 (-${wk.kcal} kcal)
-                          <button type="button" data-del-workout="${idx}" title="删除">×</button>
-                        </span>
-                      `).join('')}
-                    </div>
+                    <button class="step-btn" data-step="0.1">+0.1</button>
+                    <button class="step-btn" data-step="0.5">+0.5</button>
                   </div>
-                ` : ''}
-              </section>
+                  <button class="btn-primary" id="btn-save-weight">保存 Day ${day} 晨重</button>
+                </div>
 
-              <!-- Water Tracker -->
-              <section class="card">
-                <div class="row-between">
-                  <div>
-                    <h2>💧 饮水打卡</h2>
-                    <p class="sub">按当前体重建议每日饮水 ${plan.waterMl} ml（每杯 250 ml）</p>
-                  </div>
-                  <strong style="color:var(--primary)">${(log.water || 0) * 250} / ${plan.waterMl} ml</strong>
-                </div>
-                <div class="water-grid">
-                  ${Array.from({ length: Math.min(12, plan.waterCups) }, (_, i) => {
-                    const f = i < (log.water || 0);
-                    return `<button type="button" class="cup-btn ${f ? 'filled' : ''}" data-cup="${i + 1}"><span>${f ? '💧' : '○'}</span><span>${(i + 1) * 250}</span></button>`;
-                  }).join('')}
-                </div>
-              </section>
-            </div>
-
-            <!-- Right Column: Weight Input + Dual Curve -->
-            <div class="col">
-              <section class="card" style="display:flex;flex-direction:column;gap:13px">
-                <div class="row-between">
-                  <h2>Day ${day} 晨重记录</h2>
-                  <span class="sub" style="margin:0">本日预期：<strong>${projW.toFixed(1)} 斤</strong></span>
-                </div>
-                <div class="stepper">
-                  <button class="step-btn" data-step="-0.5">-0.5</button>
-                  <button class="step-btn" data-step="-0.1">-0.1</button>
-                  <div class="weight-wrap">
-                    <input id="in-weight" class="weight-input" type="number" step="0.1" value="${typeof log.weight === 'number' ? log.weight.toFixed(1) : ''}" placeholder="${curWeight.toFixed(1)}"/>
-                    <span class="weight-unit">斤</span>
-                  </div>
-                  <button class="step-btn" data-step="0.1">+0.1</button>
-                  <button class="step-btn" data-step="0.5">+0.5</button>
-                </div>
-                <button class="btn-primary" id="btn-save-weight">保存 Day ${day} 体重</button>
-
-                <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:9px">
-                  <div class="sub" style="margin:0;font-weight:600">今日状态与笔记</div>
+                <div style="display:flex;flex-direction:column;gap:9px">
                   <div class="chip-row">
                     ${MOODS.map(m => `<button type="button" class="chip ${log.mood === m.id ? 'active' : ''}" data-mood="${m.id}">${m.icon} ${m.label}</button>`).join('')}
                   </div>
-                  <textarea id="in-note" rows="2" placeholder="记录今天的饮食感受、爬楼/开合跳体验或小成就...">${esc(log.note || '')}</textarea>
+                  <textarea id="in-note" rows="2" placeholder="记录今天的晨重感受、爬楼/开合跳体验或小成就...">${esc(log.note || '')}</textarea>
                 </div>
-              </section>
+              </div>
+            </section>
 
-              <section class="card">
-                <div class="row-between" style="margin-bottom:8px">
-                  <h2>实际 vs 预期体重曲线</h2>
-                  <button class="link-btn" data-go-tab="analytics">详情 →</button>
-                </div>
-                ${dualWeightChartSVG(plan, stats.points, 440, 190)}
-                <div class="row-between" style="margin-top:6px;font-size:12px;color:var(--muted)">
-                  <span><span class="dot" style="background:var(--primary)"></span> 实测体重</span>
-                  <span><span class="dot" style="background:var(--success)"></span> 理想预测曲线</span>
-                </div>
-              </section>
+            <!-- MAIN TWO-COLUMN AREA -->
+            <div class="split-7-5">
+              <!-- Left Column: Daily Meals + Home Workout & Overeating Offset Calculator + Water -->
+              <div class="col">
+                <!-- Daily Diet Check-in -->
+                <section class="card" style="display:flex;flex-direction:column;gap:14px">
+                  <div class="row-between">
+                    <div>
+                      <h2>🍽️ 今日饮食打卡</h2>
+                      <p class="sub">不喜欢某餐可随时点「换一换 ↻」替换同热量搭配</p>
+                    </div>
+                    <button class="link-btn" id="btn-check-all">${comp.complete ? '取消全选' : '一键打卡'}</button>
+                  </div>
 
-              <section class="card" style="display:flex;flex-direction:column;gap:8px">
-                <div class="row-between">
-                  <h2>快速修改目标 / 天数</h2>
-                  <button class="link-btn" data-go-tab="planner">进入完整分析 →</button>
-                </div>
-                <p class="sub" style="margin:0;line-height:1.6">
-                  当前配置：<strong>${plan.startW.toFixed(1)} 斤 → ${plan.targetW.toFixed(1)} 斤</strong>（${plan.days} 天，${plan.style.label}），每日目标摄入 <strong>${plan.targetKcal} kcal</strong>。想调整体重目标、周期天数或换饮食风格，随时切回「目标与分析」页修改。
-                </p>
-              </section>
+                  <!-- Net Calorie Balance Bar -->
+                  <div class="phase-item">
+                    <div class="row-between" style="font-size:12px">
+                      <span>今日净热量：<strong style="font-size:14px;color:${remainingOver > 0 ? 'var(--warning)' : 'var(--text)'}">${netIntake}</strong> / ${menu.totalKcal} kcal</span>
+                      <span>
+                        计划已吃 ${plannedEaten}
+                        ${extraTotal > 0 ? ` · <span class="text-warning">多吃 +${extraTotal}</span>` : ''}
+                        ${workoutBurn > 0 ? ` · <span class="text-success">运动 -${workoutBurn}</span>` : ''}
+                      </span>
+                    </div>
+                    <div class="bar"><div style="width:${kcalPct}%;background:${remainingOver > 0 ? 'var(--warning)' : 'var(--primary-grad)'}"></div></div>
+                  </div>
+
+                  <div style="display:flex;flex-direction:column;gap:10px">
+                    ${menu.meals.map(m => {
+                      const done = !!log.checks[m.id];
+                      return `
+                        <div class="meal-card ${done ? 'done' : ''}">
+                          <button type="button" class="check-btn" data-toggle-meal="${m.id}" aria-label="打卡${m.slotLabel}">${done ? '✓' : ''}</button>
+                          <div class="meal-body">
+                            <div class="row-between">
+                              <div style="display:flex;align-items:center;gap:7px">
+                                <span class="slot-badge">${m.slotLabel}</span>
+                                ${done ? '<span class="text-success" style="font-size:12px;font-weight:600">已完成</span>' : ''}
+                              </div>
+                              <button type="button" class="btn-ghost" data-swap-meal="${m.id}" title="换一套同热量搭配">换一换 ↻</button>
+                            </div>
+                            <div class="meal-title">${esc(m.title)}</div>
+                            <div class="meal-meta">
+                              <span>🔥 约 ${m.kcal} kcal</span>
+                              <span>🥩 蛋白 ${m.pro}g</span>
+                              <span>💡 ${esc(m.tip)}</span>
+                            </div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </section>
+
+                <!-- Overeating Offset Calculator + Home Workouts (Stairs, Jumping Jacks, etc.) -->
+                <section class="card" style="display:flex;flex-direction:column;gap:14px">
+                  <div class="row-between">
+                    <div>
+                      <h2>🤸 居家运动打卡 & 多吃热量抵消计算器</h2>
+                      <p class="sub">按你当前体重 <strong>${curWeight.toFixed(1)} 斤（${(curWeight * 0.5).toFixed(1)} kg）</strong> 精准换算：今天不小心吃多了，做多少运动能补回来？</p>
+                    </div>
+                    <span class="pill ${remainingOver > 0 ? 'pill-warning' : 'pill-success'}">
+                      ${remainingOver > 0 ? `待抵消 ${remainingOver} kcal` : (extraTotal > 0 ? '多吃热量已全部抵消 🎉' : '今日热量可控 ✅')}
+                    </span>
+                  </div>
+
+                  <!-- Step 1: Log Extra Food Eaten -->
+                  <div class="phase-item" style="gap:10px">
+                    <div class="row-between">
+                      <strong style="font-size:13px">今天多吃了什么？（点选或输入估算热量）</strong>
+                      ${extraTotal > 0 ? `<span class="text-warning" style="font-size:12px;font-weight:700">今日多吃合计 +${extraTotal} kcal</span>` : ''}
+                    </div>
+                    <div class="chip-row">
+                      ${EXTRA_PRESETS.map(p => `
+                        <button type="button" class="chip" data-add-extra-label="${esc(p.label)}" data-add-extra-kcal="${p.kcal}">
+                          + ${p.label} (${p.kcal}kcal)
+                        </button>
+                      `).join('')}
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <input id="in-extra-name" class="field-input" style="flex:1;min-width:130px;padding:8px 11px;font-size:13px" placeholder="例如：冰淇淋 / 零食（选填）" />
+                      <input id="in-extra-kcal" class="field-input" type="number" min="10" max="3000" step="10" style="width:125px;padding:8px 11px;font-size:13px" placeholder="热量 kcal" />
+                      <button type="button" id="btn-add-extra" class="btn-secondary" style="background:var(--primary-grad);color:#fff;border:0;padding:8px 14px">记入多吃</button>
+                    </div>
+                    ${log.extras.length > 0 ? `
+                      <div class="tag-row">
+                        ${log.extras.map((ex, idx) => `
+                          <span class="mini-tag">
+                            🍽️ ${esc(ex.label)} +${ex.kcal} kcal
+                            <button type="button" data-del-extra="${idx}" title="删除">×</button>
+                          </span>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <!-- Step 2: Offset Recommendation Alert -->
+                  <div class="alert-box ${remainingOver > 550 ? 'warn' : remainingOver > 0 ? 'warn' : 'good'}" style="padding:12px 14px">
+                    ${isOffsetActive ? `
+                      <strong style="font-size:13px">
+                        🔥 还需消耗 <strong>${remainingOver} kcal</strong> 即可抵消今日多吃的热量（下方已按此自动换算，任选一项或自由组合）：
+                      </strong>
+                      ${remainingOver > 550 ? `
+                        <div style="font-size:12px;line-height:1.55">
+                          💡 贴心提醒：单日超标超过 550 kcal 时，<strong>不必硬撑着一天全部练完</strong>！建议今天做 20–25 分钟爬楼梯或开合跳消耗一半（约 ${Math.round(remainingOver / 2)} kcal），剩下的分摊到明后两天各少吃约 ${Math.round(remainingOver / 4)} kcal，更护膝盖也更易坚持。
+                        </div>
+                      ` : `
+                        <div style="font-size:12px;line-height:1.55">
+                          💡 点击下方任意居家运动的「一键抵消」或「+10分钟」，就能实时扣减超标热量！
+                        </div>
+                      `}
+                    ` : `
+                      <strong style="font-size:13px">
+                        ${extraTotal > 0 ? '🎉 太棒了！你今天的居家运动已经把多吃的热量全部消耗回来了！' : '✨ 今日暂无超标热量，以下先以「假设多吃 300 kcal」为你预演所需居家运动量，日常也可直接点选打卡加练：'}
+                      </strong>
+                    `}
+                  </div>
+
+                  <!-- Step 3: Home Workouts Cards -->
+                  <div class="workout-grid">
+                    ${HOME_WORKOUTS.map(w => {
+                      const rate = kcalPerMin(w.met, curWeight);
+                      const neededMins = Math.max(1, Math.ceil(calcKcalBasis / rate));
+                      const quickBurn = Math.round(rate * w.quickMin);
+                      const loggedMins = log.workouts.filter(x => x.id === w.id).reduce((s, x) => s + x.mins, 0);
+                      const loggedBurn = log.workouts.filter(x => x.id === w.id).reduce((s, x) => s + x.kcal, 0);
+                      const isFeatured = w.id === 'jacks' || w.id === 'stairs';
+
+                      return `
+                        <div class="workout-card ${loggedMins > 0 ? 'done' : (isFeatured && isOffsetActive ? 'highlight' : '')}">
+                          <div>
+                            <div class="row-between">
+                              <strong style="font-size:14px">${w.emoji} ${w.name}</strong>
+                              <span class="slot-badge">约 ${rate.toFixed(1)} kcal/分</span>
+                            </div>
+                            <div style="margin-top:6px;font-size:13px">
+                              消耗 ${calcKcalBasis} kcal 需：<span class="burn-tag">${neededMins} 分钟</span>
+                              <div class="sub" style="margin:2px 0 0">👉 ${w.unitFn(neededMins)}</div>
+                            </div>
+                            <div class="sub" style="margin-top:5px;line-height:1.4">${w.tip}</div>
+                          </div>
+
+                          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed var(--border)">
+                            ${loggedMins > 0
+                              ? `<span class="text-success" style="font-size:12px;font-weight:700">✓ 已练 ${loggedMins}分 (-${loggedBurn}kcal)</span>`
+                              : `<span class="sub" style="margin:0">${w.quickMin}分钟≈${quickBurn}kcal</span>`
+                            }
+                            <div style="display:flex;gap:5px">
+                              <button type="button" class="btn-ghost" data-do-workout="${w.id}" data-do-mins="${w.quickMin}">+${w.quickMin}分钟</button>
+                              ${isOffsetActive && neededMins <= 60 ? `<button type="button" class="btn-ghost" style="border-color:var(--primary);color:var(--primary)" data-do-workout="${w.id}" data-do-mins="${neededMins}">一键抵消(${neededMins}分)</button>` : ''}
+                            </div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  <!-- Logged Workouts List -->
+                  ${log.workouts.length > 0 ? `
+                    <div class="phase-item" style="gap:8px">
+                      <div class="row-between">
+                        <strong style="font-size:13px">今日已完成居家运动（共消耗 ${workoutBurn} kcal）</strong>
+                        <button type="button" class="link-btn" id="btn-clear-workouts">清空今日运动</button>
+                      </div>
+                      <div class="tag-row">
+                        ${log.workouts.map((wk, idx) => `
+                          <span class="mini-tag">
+                            ${wk.emoji} ${wk.name} ${wk.mins}分钟 (-${wk.kcal} kcal)
+                            <button type="button" data-del-workout="${idx}" title="删除">×</button>
+                          </span>
+                        `).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                </section>
+
+                <!-- Water Tracker -->
+                <section class="card">
+                  <div class="row-between">
+                    <div>
+                      <h2>💧 饮水打卡</h2>
+                      <p class="sub">按当前体重建议每日饮水 ${plan.waterMl} ml（每杯 250 ml）</p>
+                    </div>
+                    <strong style="color:var(--primary)">${(log.water || 0) * 250} / ${plan.waterMl} ml</strong>
+                  </div>
+                  <div class="water-grid">
+                    ${Array.from({ length: Math.min(12, plan.waterCups) }, (_, i) => {
+                      const f = i < (log.water || 0);
+                      return `<button type="button" class="cup-btn ${f ? 'filled' : ''}" data-cup="${i + 1}"><span>${f ? '💧' : '○'}</span><span>${(i + 1) * 250}</span></button>`;
+                    }).join('')}
+                  </div>
+                </section>
+              </div>
+
+              <!-- Right Column: Dual Curve + Quick Target Info -->
+              <div class="col">
+                <section class="card">
+                  <div class="row-between" style="margin-bottom:8px">
+                    <h2>实际 vs 预期体重曲线</h2>
+                    <button class="link-btn" data-go-tab="analytics">详情 →</button>
+                  </div>
+                  ${dualWeightChartSVG(plan, stats.points, 440, 200)}
+                  <div class="row-between" style="margin-top:6px;font-size:12px;color:var(--muted)">
+                    <span><span class="dot" style="background:var(--primary)"></span> 实测体重</span>
+                    <span><span class="dot" style="background:var(--success)"></span> 理想预测曲线</span>
+                  </div>
+                </section>
+
+                <section class="card" style="display:flex;flex-direction:column;gap:8px">
+                  <div class="row-between">
+                    <h2>快速修改目标 / 天数</h2>
+                    <button class="link-btn" data-go-tab="planner">进入完整分析 →</button>
+                  </div>
+                  <p class="sub" style="margin:0;line-height:1.6">
+                    当前配置：<strong>${plan.startW.toFixed(1)} 斤 → ${plan.targetW.toFixed(1)} 斤</strong>（${plan.days} 天，${plan.style.label}），每日目标摄入 <strong>${plan.targetKcal} kcal</strong>。想调整体重目标、周期天数或换饮食风格，随时切回「目标与分析」页修改。
+                  </p>
+                </section>
+              </div>
             </div>
           </div>
         `;
