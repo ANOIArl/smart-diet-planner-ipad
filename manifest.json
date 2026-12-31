@@ -1,0 +1,28 @@
+{
+  "name": "轻盈智算 · 科学减重与饮食运动规划",
+  "short_name": "轻盈智算",
+  "description": "根据初始体重、目标体重与周期自动分析热量缺口，生成每日饮食规划与居家运动抵消计算器",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fbf9f6",
+  "theme_color": "#f06a5c",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
